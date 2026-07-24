@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Sotuv Kassa</title>
+
+<style>
+body{
+font-family:Arial;
+background:#eee;
+padding:10px;
+font-size:18px;
+}
+
+.box{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+}
+
+input,button{
+width:100%;
+padding:12px;
+margin:5px 0;
+font-size:18px;
+}
+
+button{
+background:green;
+color:white;
+border:0;
+border-radius:8px;
+}
+
+table{
+width:100%;
+background:white;
+border-collapse:collapse;
+}
+
+td,th{
+border:1px solid #aaa;
+padding:8px;
+text-align:center;
+}
+</style>
+</head>
+
+
+<body>
+
+
+<div id="kirish" class="box">
+
+<h2>🔐 Кириш</h2>
+
+<input id="pass" type="password" placeholder="Парол">
+
+<button onclick="ochish()">Кириш</button>
+
+<p id="xabar"></p>
+
+</div>
+
+
+
+<div id="dastur" style="display:none">
+
+
+<h2 align="center">🧾 Сотув Касса</h2>
+
+
+<div class="box">
+
+<h3>📦 Кирим</h3>
+
+<input id="nom" placeholder="Маҳсулот номи">
+
+<input id="narx" type="number" placeholder="Нархи">
+
+<input id="son" type="number" placeholder="Миқдори">
+
+<button onclick="kirim()">Сақлаш</button>
+
+</div>
+
+
+
+<div class="box">
+
+<h3>🛒 Сотиш</h3>
+
+<input id="snom" placeholder="Маҳсулот номи">
+
+<input id="sson" type="number" placeholder="Сотилган миқдор">
+
+<button onclick="sotish()">Сотиш</button>
+
+</div>
+
+
+
+<div class="box">
+
+<h3>📊 Бугунги ҳисоб</h3>
+
+<div id="hisob"></div>
+
+</div>
+
+
+
+<table>
+
+<tr>
+<th>Номи</th>
+<th>Нархи</th>
+<th>Қолдиқ</th>
+</tr>
+
+<tbody id="jadval"></tbody>
+
+</table>
+
+
+</div>
+
+
+
+<script>
+
+
+let parol =
+localStorage.getItem("parol");
+
+
+let baza =
+JSON.parse(localStorage.getItem("baza")) || [];
+
+
+let tarix =
+JSON.parse(localStorage.getItem("tarix")) || [];
+
+
+
+
+
+function ochish(){
+
+let k =
+document.getElementById("pass").value;
+
+
+
+if(!parol){
+
+localStorage.setItem(
+"parol",
+k
+);
+
+parol=k;
+
+alert("Янги парол сақланди");
+
+}
+
+
+if(k==parol){
+
+kirish.style.display="none";
+
+dastur.style.display="block";
+
+chiqar();
+
+}
+
+else{
+
+xabar.innerHTML="Парол хато";
+
+}
+
+}
+
+
+
+
+
+function kirim(){
+
+let n=nom.value;
+
+let p=Number(narx.value);
+
+let s=Number(son.value);
+
+
+
+let m=baza.find(x=>x.nom==n);
+
+
+
+if(m){
+
+m.son+=s;
+
+m.narx=p;
+
+}
+
+else{
+
+baza.push({
+
+nom:n,
+
+narx:p,
+
+son:s
+
+});
+
+}
+
+
+saqla();
+
+}
+
+
+
+
+function sotish(){
+
+
+let n=snom.value;
+
+let s=Number(sson.value);
+
+
+let m=baza.find(x=>x.nom==n);
+
+
+
+if(!m){
+
+alert("Маҳсулот йўқ");
+
+return;
+
+}
+
+
+if(m.son<s){
+
+alert("Қолдиқ етарли эмас");
+
+return;
+
+}
+
+
+
+m.son-=s;
+
+
+
+tarix.push({
+
+sana:new Date().toLocaleDateString(),
+
+nom:m.nom,
+
+son:s,
+
+narx:m.narx,
+
+jami:m.narx*s
+
+});
+
+
+
+saqla();
+
+
+}
+
+
+
+
+function saqla(){
+
+localStorage.setItem(
+"baza",
+JSON.stringify(baza)
+);
+
+
+localStorage.setItem(
+"tarix",
+JSON.stringify(tarix)
+);
+
+
+chiqar();
+
+}
+
+
+
+
+function chiqar(){
+
+
+let h="";
+
+
+baza.forEach(x=>{
+
+h+=`
+
+<tr>
+<td>${x.nom}</td>
+<td>${x.narx}</td>
+<td>${x.son}</td>
+</tr>
+
+`;
+
+});
+
+
+jadval.innerHTML=h;
+
+
+
+let bugun =
+new Date().toLocaleDateString();
+
+
+let jami=0;
+
+let txt="";
+
+
+tarix.forEach(x=>{
+
+if(x.sana==bugun){
+
+txt+=
+x.nom+
+" - "+
+x.son+
+" dona × "+
+x.narx+
+" = "+
+x.jami+
+" so'm<br>";
+
+jami+=x.jami;
+
+}
+
+});
+
+
+hisob.innerHTML=
+txt+
+"<br><b>Жами: "+
+jami+
+" so'm</b>";
+
+}
+
+
+</script>
+
+
+</body>
+</html>
